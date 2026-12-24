@@ -15,24 +15,33 @@ export const BRAND = {
     'A family-run spice mill in Negombo, Sri Lanka. Ground to order since 2007 — aroma first, colour second, never a shortcut.',
 };
 
+const BASE_URL = import.meta.env.BASE_URL || '/';
+
+export function withBase(assetPath: string): string {
+  if (!assetPath || /^https?:\/\//i.test(assetPath)) return assetPath;
+  const cleanBase = BASE_URL.endsWith('/') ? BASE_URL : `${BASE_URL}/`;
+  const cleanPath = assetPath.startsWith('/') ? assetPath.slice(1) : assetPath;
+  return `${cleanBase}${cleanPath}`;
+}
+
 export const IMAGES = {
-  crest: '/assets/aistudio/WhatsApp_Image_2026-12-20_at_20.20.11_9e375ce1.jpeg',
-  shopfront: '/assets/aistudio/30511b9733b597a75686b248c05a59bf_mill-storefront_595538de.jpeg',
-  darkSpices: '/src/assets/images/hero_dark_spices_1798096315909.jpg',
-  chilliPieces: '/assets/aistudio/2_ce54b316.jpeg',
-  chilliPowder: '/assets/aistudio/htg_50d75c3a.jpeg',
-  chilliPowderStudio: '/src/assets/images/pack_chilli_powder_1798096315081.jpg',
-  roastedChilli: '/assets/aistudio/222_ffbd79da.jpeg',
-  curryPowder: '/assets/aistudio/6_05bf8bba.jpeg',
-  roastedCurry: '/src/assets/images/pack_roasted_curry_1798096316317.jpg',
-  pepperPowder: '/assets/aistudio/4_b2066e02.jpeg',
-  turmericPowder: '/assets/aistudio/WhatsApp_Image_2026-12-19_at_17.40.44_73100095.jpeg',
-  gorakaPaste: '/assets/aistudio/5555_331b1a5a.jpeg',
-  maldiveSambol: '/assets/aistudio/55_1d8dc62a.jpeg',
-  chilliPaste: '/assets/aistudio/5_f64aa8ea.jpeg',
+  crest: withBase('/assets/aistudio/WhatsApp_Image_2026-12-20_at_20.20.11_9e375ce1.jpeg'),
+  shopfront: withBase('/assets/aistudio/30511b9733b597a75686b248c05a59bf_mill-storefront_595538de.jpeg'),
+  darkSpices: withBase('/src/assets/images/hero_dark_spices_1798096315909.jpg'),
+  chilliPieces: withBase('/assets/aistudio/2_ce54b316.jpeg'),
+  chilliPowder: withBase('/assets/aistudio/htg_50d75c3a.jpeg'),
+  chilliPowderStudio: withBase('/src/assets/images/pack_chilli_powder_1798096315081.jpg'),
+  roastedChilli: withBase('/assets/aistudio/222_ffbd79da.jpeg'),
+  curryPowder: withBase('/assets/aistudio/6_05bf8bba.jpeg'),
+  roastedCurry: withBase('/src/assets/images/pack_roasted_curry_1798096316317.jpg'),
+  pepperPowder: withBase('/assets/aistudio/4_b2066e02.jpeg'),
+  turmericPowder: withBase('/assets/aistudio/WhatsApp_Image_2026-12-19_at_17.40.44_73100095.jpeg'),
+  gorakaPaste: withBase('/assets/aistudio/5555_331b1a5a.jpeg'),
+  maldiveSambol: withBase('/assets/aistudio/55_1d8dc62a.jpeg'),
+  chilliPaste: withBase('/assets/aistudio/5_f64aa8ea.jpeg'),
 };
 
-export const MILL_FILM_URL = '/assets/aistudio/Video_under_50_MB_180f2c4a.mp4';
+export const MILL_FILM_URL = withBase('/assets/aistudio/Video_under_50_MB_180f2c4a.mp4');
 
 export type ProductCategory = 'CHILLI' | 'BLENDS' | 'SINGLE SPICES' | 'PASTES';
 

@@ -40,8 +40,19 @@ function getTransitionLabel(path: string): { eyebrow: string; title: string } {
   return PAGE_LABELS[path] ?? { eyebrow: '/', title: 'RICH LANKA' };
 }
 
+const BASE_PREFIX = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+
+function toBrowserPath(appPath: string): string {
+  if (!BASE_PREFIX) return appPath;
+  return appPath === '/' ? `${BASE_PREFIX}/` : `${BASE_PREFIX}${appPath}`;
+}
+
 function normalizePath(pathname: string): string {
-  const cleaned = pathname.replace(/\/+$/, '') || '/';
+  let relative = pathname;
+  if (BASE_PREFIX && relative.startsWith(BASE_PREFIX)) {
+    relative = relative.slice(BASE_PREFIX.length) || '/';
+  }
+  const cleaned = relative.replace(/\/+$/, '') || '/';
   if (KNOWN_PATHS.has(cleaned)) return cleaned;
   if (cleaned.startsWith('/products/')) {
     const slug = cleaned.slice('/products/'.length);
@@ -123,8 +134,9 @@ export default function App() {
         return;
       }
 
-      if (window.location.pathname !== target) {
-        window.history.pushState({}, '', target);
+      const browserTarget = toBrowserPath(target);
+      if (window.location.pathname !== browserTarget) {
+        window.history.pushState({}, '', browserTarget);
       }
 
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
