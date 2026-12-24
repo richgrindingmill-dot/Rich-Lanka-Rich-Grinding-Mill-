@@ -1,0 +1,106 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Helpers ---
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'richgrindingmill@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 160
+        && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidSubject(subject) {
+      return subject is string && subject in [
+        'General enquiry',
+        'Wholesale',
+        'Product question',
+        'Other'
+      ];
+    }
+
+    function isValidStatus(status) {
+      return status is string && status in ['new', 'read', 'replied'];
+    }
+
+    // --- Validation Blueprint for Enquiry ---
+    function isValidEnquiryShape(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && isValidEmail(data.email)
+        && isValidSubject(data.subject)
+        && data.message is string && data.message.size() >= 5 && data.message.size() <= 2000
+        && isValidStatus(data.status)
+        && data.createdAt is timestamp;
+    }
+
+    // --- Private Enquiries Collection ---
+    // Public visitors may CREATE a strictly validated enquiry with status 'new' and server time.
+    // Reading, listing, updating, and deleting enquiries are strictly restricted to verified admins.
+    match /enquiries/{enquiryId} {
+      allow create: if isValidId(enquiryId)
+        && isValidEnquiryShape(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+
+      allow get: if isValidId(enquiryId) && isAdmin();
+
+      allow list: if isAdmin() && existing().status in ['new', 'read', 'replied'];
+
+      allow update: if isValidId(enquiryId)
+        && isValidEnquiryShape(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming().subject == existing().subject
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt;
+
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // --- Admins Registry (locked from client writes) ---
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && request.auth.uid == adminId;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

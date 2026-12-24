@@ -1,0 +1,6 @@
+{
+  "name": "Rich Lanka — Rich Grinding Mill",
+  "description": "A family-run ground spice mill in Negombo, Sri Lanka. Ground to order since 2007 — aroma first, colour second, never a shortcut.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
